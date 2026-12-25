@@ -7,6 +7,6 @@ self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method
  e.respondWith((async()=>{const c=await caches.open(C),old=await c.match(key);
   const net=fetch(r.mode==='navigate'?new Request(key,{cache:'no-cache'}):new Request(r,{cache:'no-cache'})).then(async n=>{if(n.ok)await c.put(key,n.clone());return n});
   e.waitUntil(net.catch(()=>{}));
-  if(!old)return net;
+  if(!old||r.cache==='reload')return net; /* pull to refresh waits for the network */
   if(!u.pathname.endsWith('trip.bin')&&!u.pathname.endsWith('keys.json'))return old; /* the shell opens at once and refreshes behind */
   return Promise.race([net.then(n=>n.ok?n:old).catch(()=>old),new Promise(ok=>setTimeout(ok,2500,old))])})())});
